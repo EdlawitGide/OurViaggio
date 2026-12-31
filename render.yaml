@@ -1,0 +1,27 @@
+# Render Blueprint for the OurViaggio API (free tier).
+# Frontend is on Vercel (see frontend/vercel.json), database on Neon,
+# auth on Supabase. Values marked sync: false are set in the Render
+# dashboard and never committed.
+services:
+  - type: web
+    name: ourviaggio-api
+    runtime: python
+    plan: free
+    region: ohio
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: PHOTO_ROOT
+        value: /tmp/uploads
+      - key: DATABASE_URL
+        sync: false # Neon connection string, postgresql://...?sslmode=require
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

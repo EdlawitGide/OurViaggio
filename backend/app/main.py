@@ -466,22 +466,29 @@ def _gemini(prompt: str, key: str) -> str:
     def call(m):
         return httpx.post(f"{GEM}/models/{m}:generateContent", timeout=60, headers={"x-goog-api-key": key},
                           json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}})
-    r = call(os.getenv("GEMINI_MODEL", "gemini-2.5-flash"))
-    if r.status_code == 404:  # model name retired: fall back to whichever Flash model is currently offered
-        ms = httpx.get(f"{GEM}/models", headers={"x-goog-api-key": key}, timeout=30).json().get("models", [])
-        ok = [m["name"].split("/")[-1] for m in ms if "generateContent" in m.get("supportedGenerationMethods", [])
-              and "flash" in m["name"] and not any(x in m["name"] for x in ("image", "tts", "live", "audio", "thinking"))]
-        if ok: r = call(ok[0])
+    try:
+        r = call(os.getenv("GEMINI_MODEL", "gemini-2.5-flash"))
+        if r.status_code == 404:  # model name retired: fall back to whichever Flash model is currently offered
+            ms = httpx.get(f"{GEM}/models", headers={"x-goog-api-key": key}, timeout=30).json().get("models", [])
+            ok = [m["name"].split("/")[-1] for m in ms if "generateContent" in m.get("supportedGenerationMethods", [])
+                  and "flash" in m["name"] and not any(x in m["name"] for x in ("image", "tts", "live", "audio", "thinking"))]
+            if ok: r = call(ok[0])
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError):
+        raise HTTPException(502, "Could not reach the AI service. Try again in a moment.")
     if r.status_code == 429: raise HTTPException(429, "The free AI limit was reached. Wait a minute and try again.")
     if r.status_code != 200: raise HTTPException(502, "The AI service returned an error. Check your GEMINI_API_KEY.")
     try: return r.json()["candidates"][0]["content"]["parts"][0]["text"]
     except Exception: raise HTTPException(502, "The AI service returned an empty answer, try again")
 
 def _claude(prompt: str, key: str) -> str:
-    r = httpx.post("https://api.anthropic.com/v1/messages", timeout=60, headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
-                   json={"model": MODEL, "max_tokens": 1200, "messages": [{"role": "user", "content": prompt}]})
+    try:
+        r = httpx.post("https://api.anthropic.com/v1/messages", timeout=60, headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
+                       json={"model": MODEL, "max_tokens": 1200, "messages": [{"role": "user", "content": prompt}]})
+    except (httpx.HTTPError, httpx.InvalidURL):
+        raise HTTPException(502, "Could not reach the AI service. Try again in a moment.")
     if r.status_code != 200: raise HTTPException(502, "The AI service returned an error")
-    return r.json()["content"][0]["text"]
+    try: return r.json()["content"][0]["text"]
+    except Exception: raise HTTPException(502, "The AI service returned an empty answer, try again")
 
 @app.post("/api/trips/{code}/suggest")
 def suggest(code: str, b: Suggest, x_token: str = Header("")):

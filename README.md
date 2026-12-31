@@ -20,7 +20,7 @@
 
 **React · TypeScript · Python · FastAPI · SQLAlchemy · SQLite · Supabase · Gemini API · Leaflet · OpenStreetMap · Geoapify**
 
-[View Source Code](https://github.com/EdlawitGide/gatherroute-trip-planner)
+[View Source Code](https://github.com/EdlawitGide/OurViaggio)
 
 </div>
 
@@ -342,7 +342,7 @@ This introduces engineering considerations around:
 Key application files and directories:
 
 ```text
-gatherroute-trip-planner/
+OurViaggio/
 │
 ├── backend/
 │   ├── app/
@@ -387,8 +387,8 @@ Gemini credentials will also be required for AI features once the integration is
 ### Clone the repository
 
 ```bash
-git clone https://github.com/EdlawitGide/gatherroute-trip-planner.git
-cd gatherroute-trip-planner
+git clone https://github.com/EdlawitGide/OurViaggio.git
+cd OurViaggio
 ```
 
 ### Backend Setup
