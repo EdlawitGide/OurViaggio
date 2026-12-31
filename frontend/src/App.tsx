@@ -602,7 +602,8 @@ function MoneyTab({ s, call, nameOf }: S) {
       <div className="two"><label>Amount ($)<input name="amount" type="number" step="0.01" min="0.01" required /></label>
         <label>Category<select name="cat"><option>Food and drinks</option><option>Stay</option><option>Transport</option><option>Activities</option><option>Other</option></select></label></div>
       <label>Paid by<select name="paid" defaultValue={s.me}>{s.members.map((m: S) => <option key={m.id} value={m.id}>{nameOf(m.id)}</option>)}</select></label>
-      <div className="inl"><button type="button" className="ghost" aria-pressed={mode === "even"} onClick={() => setMode("even")}>Even split</button><button type="button" className="ghost" aria-pressed={mode === "custom"} onClick={() => setMode("custom")}>Custom split</button></div>
+      <div className="inl"><button type="button" className="ghost" aria-pressed={mode === "even"} onClick={() => setMode("even")}>Even split</button><button type="button" className="ghost" aria-pressed={mode === "custom"} onClick={() => { setMode("custom"); setPct(Object.fromEntries(sel.map((id) => [id, String(Math.round(1000 / sel.length) / 10)]))); }}>Custom split</button></div>
+      <p className="sub">Split between{s.members.length < 2 ? " — you're the only traveler so far. Invite someone with the trip link and they'll show up here." : ""}</p>
       <div className="inl">{s.members.map((m: S) => <button type="button" key={m.id} className="ghost" aria-pressed={sel.includes(m.id)} onClick={() => setSel(sel.includes(m.id) ? sel.filter((x) => x !== m.id) : [...sel, m.id])}>{nameOf(m.id)}</button>)}</div>
       {mode === "custom" && sel.map((id) => <label key={id}>{nameOf(id)} (% of total)<input type="number" min={0} max={100} value={pct[id] ?? Math.round((1000 / sel.length)) / 10} onChange={(e) => setPct({ ...pct, [id]: e.target.value })} /></label>)}
       {e2 && <p className="err">{e2}</p>}<button className="pri">Save expense</button></form>
@@ -622,7 +623,7 @@ function AiTab({ code, days, dayLabel, call }: S) {
   };
   return <>
     <form className="card" onSubmit={go}><label>What is the group in the mood for?<input name="wish" placeholder="Cheap eats, one museum, lots of walking" /></label>
-      <p className="sub">Suggestions use your destination, existing plans and poll winners.</p><button className="pri" disabled={busy}>{busy ? "Thinking…" : "Suggest activities"}</button></form>
+      <p className="sub">Suggestions use your destination, existing plans and poll winners.{busy ? " This can take up to a minute while the free server wakes up." : ""}</p><button className="pri" disabled={busy}>{busy ? "Thinking…" : "Suggest activities"}</button></form>
     {err && <p className="err">{err}</p>}
     {ideas.map((i, k) => <div className="card act" key={k}><span className="time">{i.time || "--:--"}</span><div><b>{i.title}</b><p className="sub">{dayLabel(Math.min(i.day, days.length))}{i.loc ? " · " + i.loc : ""}</p></div>
       <button className="ghost" onClick={() => { call("/activities", "POST", i); setIdeas(ideas.filter((_, j) => j !== k)); }}>Add</button></div>)}

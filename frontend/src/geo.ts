@@ -101,7 +101,7 @@ export async function nearby(
   const apiKey = import.meta.env.VITE_GEOAPIFY_API_KEY;
 
   if (!apiKey) {
-    throw new Error("Geoapify API key is missing.");
+    throw new Error("Place search is not set up yet. Add a free Geoapify key to turn it on.");
   }
 
   const categories: Record<Category, string> = {
