@@ -476,7 +476,11 @@ def _gemini(prompt: str, key: str) -> str:
     except (httpx.HTTPError, httpx.InvalidURL, ValueError):
         raise HTTPException(502, "Could not reach the AI service. Try again in a moment.")
     if r.status_code == 429: raise HTTPException(429, "The free AI limit was reached. Wait a minute and try again.")
-    if r.status_code != 200: raise HTTPException(502, "The AI service returned an error. Check your GEMINI_API_KEY.")
+    if r.status_code != 200:
+        detail = ""
+        try: detail = r.json().get("error", {}).get("message", "")[:200]
+        except Exception: pass
+        raise HTTPException(502, f"The AI service returned an error ({r.status_code}). {detail or 'Check your GEMINI_API_KEY.'}")
     try: return r.json()["candidates"][0]["content"]["parts"][0]["text"]
     except Exception: raise HTTPException(502, "The AI service returned an empty answer, try again")
 
